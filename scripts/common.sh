@@ -3,6 +3,22 @@ set -euo pipefail
 
 function echoerr { echo "$@" 1>&2; }
 
+# The manifest contains secrets. Write a private file in the deployment
+# directory, then replace any previous manifest regardless of its permissions.
+write_combined_manifest() (
+  local manifest="$1/combined.yaml"
+  local tmp
+  if [[ -d "$manifest" ]]; then
+    echoerr "Error: $manifest is a directory"
+    return 1
+  fi
+  tmp=$(mktemp "$manifest.XXXXXXXX")
+  trap 'rm -f "$tmp"' EXIT
+  chmod 0600 "$tmp"
+  cat > "$tmp"
+  mv -f "$tmp" "$manifest"
+)
+
 # Creates a passwordless SSH key, then writes a K8s manifest for a Secret 
 # containing the key data to stdout. The filename for the key to be written, the
 # comment to add to the key, and name for the K8s Secret should be provided as
