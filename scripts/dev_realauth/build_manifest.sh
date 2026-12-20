@@ -32,7 +32,7 @@ if [[ ! -d ${CONFIG_DIR} ]]; then
   exit 1
 fi
 
-cat > "${DEPLOY_DIR}/combined.yaml" <<EOF
+write_combined_manifest "${DEPLOY_DIR}" <<EOF
 $(make_ssh_key_secret "${DEPLOY_DIR}/ssh_client_key" "JupyterHub-Slurm dev environment client key" "jupyterhub-slurm-ssh-client-key-${ENV_NAME}")
 ---
 $(make_ssh_key_secret "${DEPLOY_DIR}/ssh_host_ed25519_key" "JupyterHub-Slurm dev environment host key" "jupyterhub-slurm-ssh-host-key-${ENV_NAME}")
